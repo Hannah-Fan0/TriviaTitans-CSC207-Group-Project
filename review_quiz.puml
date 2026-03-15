@@ -1,0 +1,103 @@
+@startuml
+title Review Quiz Use Case (Full Clean Architecture)
+
+' ==========================
+' UI LAYER (Interface Adapters)
+' ==========================
+package "UI LAYER - trivia.interface_adapter.review_quiz" #FFF3E0 {
+  
+  class ReviewQuizController {
+    +viewPastQuizzes(playerName)
+    +openAttempt(attemptId)
+    +saveEditedAnswers(requestModel)
+    +prepareRedoQuiz(attemptId)
+  }
+
+  class ReviewQuizPresenter implements ReviewQuizOutputBoundary {
+    +presentPastQuizList(responseModel)
+    +presentQuizAttempt(responseModel)
+    +presentSaveResult(responseModel)
+    +presentRedoQuiz(responseModel)
+  }
+
+  class ReviewQuizViewModel {
+    - pastQuizList
+    - selectedQuiz
+    - editedAnswers
+    - redoQuizData
+  }
+
+  class PastQuizScreen {
+    +displayPastQuizzes()
+    +displayAttempt()
+    +displaySaveResult()
+    +displayRedoQuiz()
+  }
+
+  ReviewQuizController --> ReviewQuizInputBoundary : calls
+  ReviewQuizPresenter --> ReviewQuizViewModel : updates
+  PastQuizScreen --> ReviewQuizController : user actions
+  PastQuizScreen --> ReviewQuizViewModel : observes changes
+}
+
+' ==========================
+' USE CASE LAYER
+' ==========================
+package "USE CASE LAYER - trivia.use_case.review_quiz" #F3E5F5 {
+
+  interface ReviewQuizInputBoundary {
+    +viewPastQuizzes(playerName)
+    +openAttempt(attemptId)
+    +saveEditedAnswers(requestModel)
+    +prepareRedoQuiz(attemptId)
+  }
+
+  interface ReviewQuizOutputBoundary {
+    +presentPastQuizList(responseModel)
+    +presentQuizAttempt(responseModel)
+    +presentSaveResult(responseModel)
+    +presentRedoQuiz(responseModel)
+  }
+
+  class ReviewQuizInteractor implements ReviewQuizInputBoundary
+  class ReviewQuizRequestModel
+  class ReviewQuizResponseModel
+
+  interface ReviewQuizAttemptDataAccessInterface <<gateway>>
+  interface ReviewQuizQuizDataAccessInterface <<gateway>>
+}
+
+ReviewQuizInteractor --> ReviewQuizOutputBoundary : presenter
+ReviewQuizInteractor --> ReviewQuizAttemptDataAccessInterface : attempt gateway
+ReviewQuizInteractor --> ReviewQuizQuizDataAccessInterface : quiz gateway
+ReviewQuizInteractor --> ReviewQuizRequestModel : consumes
+ReviewQuizInteractor --> ReviewQuizResponseModel : produces
+
+' ==========================
+' ENTITY LAYER
+' ==========================
+package "ENTITY LAYER - trivia.entity" #E8F5E9 {
+  class Quiz
+  class QuizAttempt
+  class Question
+}
+
+ReviewQuizResponseModel --> Quiz
+ReviewQuizResponseModel --> QuizAttempt
+ReviewQuizResponseModel --> Question
+
+ReviewQuizAttemptDataAccessInterface --> QuizAttempt
+ReviewQuizQuizDataAccessInterface --> Quiz
+
+' ==========================
+' FRAMEWORK LAYER
+' ==========================
+package "FRAMEWORKS & DRIVERS - trivia.framework.data" #E3F2FD {
+  class JsonReviewQuizAttemptDAO
+  class JsonReviewQuizDAO
+
+  JsonReviewQuizAttemptDAO --|> ReviewQuizAttemptDataAccessInterface
+  JsonReviewQuizDAO        --|> ReviewQuizQuizDataAccessInterface
+}
+
+@enduml

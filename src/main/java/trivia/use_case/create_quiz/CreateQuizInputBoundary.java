@@ -1,0 +1,7 @@
+package trivia.use_case.create_quiz;
+
+public interface CreateQuizInputBoundary {
+
+    void execute(CreateQuizInputData inputData);
+
+}
